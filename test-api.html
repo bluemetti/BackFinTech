@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste API - Backend Financiamento</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button.success { background: #48bb78; }
+        button.success:hover { background: #38a169; }
+        button.danger { background: #f56565; }
+        button.danger:hover { background: #e53e3e; }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .status.loading {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        .card-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .card-label {
+            opacity: 0.9;
+        }
+        .card-value {
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .badge.pending { background: #fbd38d; color: #744210; }
+        .badge.approved { background: #9ae6b4; color: #22543d; }
+        .badge.active { background: #90cdf4; color: #2c5282; }
+        .badge.completed { background: #c6f6d5; color: #22543d; }
+        .badge.rejected { background: #fc8181; color: #742a2a; }
+        .badge.cancelled { background: #cbd5e0; color: #2d3748; }
+        
+        .form-section {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .api-info {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .api-info code {
+            background: #2d3748;
+            color: #68d391;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        pre {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 API de Financiamentos</h1>
+        <p class="subtitle">Teste de integração Backend ↔️ Frontend</p>
+        
+        <div class="api-info">
+            <strong>🔌 Endpoint:</strong> <code>http://localhost:3001/financings</code><br>
+            <strong>📚 Documentação:</strong> <code>http://localhost:3001/api-docs</code>
+        </div>
+
+        <div class="controls">
+            <button onclick="loadFinancings()" class="success">📋 Listar Todos</button>
+            <button onclick="toggleForm()">➕ Novo Financiamento</button>
+            <button onclick="clearData()" class="danger">🗑️ Limpar Tela</button>
+        </div>
+
+        <div id="form-container" style="display: none;">
+            <div class="form-section">
+                <h3>Criar Novo Financiamento</h3>
+                <div class="form-group">
+                    <label>Cliente:</label>
+                    <input type="text" id="customer" placeholder="Ex: João Silva">
+                </div>
+                <div class="form-group">
+                    <label>Valor (R$):</label>
+                    <input type="number" id="amount" placeholder="Ex: 50000">
+                </div>
+                <div class="form-group">
+                    <label>Prazo (meses):</label>
+                    <input type="number" id="termMonths" placeholder="Ex: 24">
+                </div>
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="status">
+                        <option value="pending">Pendente</option>
+                        <option value="approved">Aprovado</option>
+                        <option value="active">Ativo</option>
+                        <option value="completed">Concluído</option>
+                        <option value="rejected">Rejeitado</option>
+                        <option value="cancelled">Cancelado</option>
+                    </select>
+                </div>
+                <button onclick="createFinancing()" class="success">✅ Criar</button>
+                <button onclick="toggleForm()">❌ Cancelar</button>
+            </div>
+        </div>
+
+        <div id="status"></div>
+        <div id="results" class="grid"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/financings';
+        
+        // Debug - mostra no console
+        console.log('🔍 URL da API:', API_URL);
+
+        function showStatus(message, type = 'loading') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            statusDiv.style.display = 'block';
+        }
+
+        function hideStatus() {
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function toggleForm() {
+            const form = document.getElementById('form-container');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function loadFinancings() {
+            showStatus('⏳ Carregando financiamentos...', 'loading');
+            
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Erro ao buscar dados');
+                
+                const financings = await response.json();
+                displayFinancings(financings);
+                showStatus(`✅ ${financings.length} financiamentos carregados com sucesso!`, 'success');
+                setTimeout(hideStatus, 3000);
+            } catch (error) {
+                showStatus(`❌ Erro: ${error.message}`, 'error');
+                console.error('Erro:', error);
+            }
+        }
+
+        function displayFinancings(financings) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (financings.length === 0) {
+                resultsDiv.innerHTML = '<p>Nenhum financiamento encontrado.</p>';
+                return;
+            }
+
+            resultsDiv.innerHTML = financings.map(f => `
+                <div class="card">
+                    <h3>👤 ${f.customer}</h3>
+                    <div class="card-info">
+                        <span class="card-label">Valor:</span>
+                        <span class="card-value">R$ ${f.amount.toLocaleString('pt-BR')}</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Prazo:</span>
+                        <span class="card-value">${f.termMonths} meses</span>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">ID:</span>
+                        <span class="card-value">${f._id}</span>
+                    </div>
+                    <span class="badge ${f.status}">${getStatusText(f.status)}</span>
+                    <div style="margin-top: 15px;">
+                        <button onclick="deleteFinancing('${f._id}')" class="danger" style="font-size: 12px; padding: 8px 16px;">
+                            🗑️ Deletar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                pending: '⏳ Pendente',
+                approved: '✅ Aprovado',
+                active: '🔄 Ativo',
+                completed: '✔️ Concluído',
+                rejected: '❌ Rejeitado',
+                cancelled: '🚫 Cancelado'
+            };
+            return statusMap[status] || status;
+        }
+
+        async function createFinancing() {
+            const data = {
+                customer: document.getElementById('customer').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                termMonths: parseInt(document.getElementById('termMonths').value),
+                status: document.getElementById('status').value
+            };
+
+            if (!data.customer || !data.amount || !data.termMonths) {
+                alert('⚠️ Preencha todos os campos!');
+                return;
+            }
+
+            showStatus('⏳ Criando financiamento...', 'loading');
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) throw new Error('Erro ao criar financiamento');
+
+                showStatus('✅ Financiamento criado com sucesso!', 'success');
+                toggleForm();
+                loadFinancings();
+                
+                // Limpar form
+                document.getElementById('customer').value = '';
+                document.getElementById('amount').value = '';
+                document.getElementById('termMonths').value = '';
+            } catch (error) {
+                showStatus(`❌ Erro: ${error.message}`, 'error');
+                console.error('Erro:', error);
+            }
+        }
+
+        async function deleteFinancing(id) {
+            if (!confirm('🗑️ Deseja realmente deletar este financiamento?')) return;
+
+            showStatus('⏳ Deletando...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('Erro ao deletar');
+
+                showStatus('✅ Deletado com sucesso!', 'success');
+                loadFinancings();
+            } catch (error) {
+                showStatus(`❌ Erro: ${error.message}`, 'error');
+                console.error('Erro:', error);
+            }
+        }
+
+        function clearData() {
+            document.getElementById('results').innerHTML = '';
+            hideStatus();
+        }
+
+        // Carregar automaticamente ao abrir a página
+        window.onload = () => {
+            loadFinancings();
+        };
+    </script>
+</body>
+</html>
