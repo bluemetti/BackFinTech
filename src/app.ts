@@ -8,6 +8,8 @@ import config from './config';
 
 // Routes
 import financingRoutes from './routes/financing.routes';
+import productRoutes from './routes/product.routes';
+import saleRoutes from './routes/sale.routes';
 import healthRoutes from './routes/health.routes';
 
 // Error handler
@@ -31,16 +33,20 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Routes
 app.use('/health', healthRoutes);
 app.use('/financings', financingRoutes);
+app.use('/products', productRoutes);
+app.use('/sales', saleRoutes);
 
 // Root endpoint
 app.get('/', (_req: Request, res: Response) => {
   res.json({
-    message: '🏦 Backend de Financiamento - Backoffice',
+    message: '🏦 Backend de Financiamento e Produtos - Backoffice',
     version: '1.0.0',
     docs: '/api-docs',
     endpoints: {
       health: '/health',
-      financings: '/financings'
+      financings: '/financings',
+      products: '/products',
+      sales: '/sales'
     }
   });
 });
@@ -52,7 +58,7 @@ app.get('/test', (_req: Request, res: Response) => {
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Teste API - Financiamentos</title>
+    <title>Teste API - Financiamentos e Produtos</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
