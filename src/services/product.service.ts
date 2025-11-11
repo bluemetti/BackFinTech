@@ -11,7 +11,7 @@ export class ProductService {
     }
 
     const products = await Product.find().sort({ createdAt: -1 });
-    return products.map(product => product.toJSON());
+    return products.map(product => product.toJSON() as unknown as IProduct);
   }
 
   static async findById(id: string): Promise<IProduct> {
@@ -23,7 +23,7 @@ export class ProductService {
     if (!product) {
       throw new AppError('Produto não encontrado', 404);
     }
-    return product.toJSON();
+    return product.toJSON() as unknown as IProduct;
   }
 
   static async create(data: CreateProductDTO): Promise<IProduct> {
@@ -36,7 +36,7 @@ export class ProductService {
       engagementRewardPoints: data.engagementRewardPoints ?? 0
     });
     await product.save();
-    return product.toJSON();
+    return product.toJSON() as unknown as IProduct;
   }
 
   static async update(id: string, data: UpdateProductDTO): Promise<IProduct> {
@@ -51,7 +51,7 @@ export class ProductService {
 
     Object.assign(product, data);
     await product.save();
-    return product.toJSON();
+    return product.toJSON() as unknown as IProduct;
   }
 
   static async delete(id: string): Promise<void> {

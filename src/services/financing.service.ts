@@ -1,4 +1,4 @@
-import { Financing } from '../models/Financing';
+import { Financing, IFinancingDocument } from '../models/Financing';
 import { CreateFinancingDTO, UpdateFinancingDTO, IFinancing } from '../types';
 import { AppError } from '../middleware/errorHandler';
 import config from '../config';
@@ -18,7 +18,7 @@ export class FinancingService {
     }
 
     const financings = await Financing.find().sort({ createdAt: -1 });
-    return financings.map(f => f.toJSON());
+    return financings.map(financing => this.serialize(financing));
   }
 
   /**
@@ -31,10 +31,10 @@ export class FinancingService {
 
     const financing = await Financing.findById(id);
     if (!financing) {
-      throw new AppError('Financiamento não encontrado', 404);
+      throw new AppError('Financiamento nao encontrado', 404);
     }
 
-    return financing.toJSON();
+    return this.serialize(financing);
   }
 
   /**
@@ -47,7 +47,7 @@ export class FinancingService {
 
     const financing = new Financing(data);
     await financing.save();
-    return financing.toJSON();
+    return this.serialize(financing);
   }
 
   /**
@@ -60,12 +60,12 @@ export class FinancingService {
 
     const financing = await Financing.findById(id);
     if (!financing) {
-      throw new AppError('Financiamento não encontrado', 404);
+      throw new AppError('Financiamento nao encontrado', 404);
     }
 
     Object.assign(financing, data);
     await financing.save();
-    return financing.toJSON();
+    return this.serialize(financing);
   }
 
   /**
@@ -78,9 +78,13 @@ export class FinancingService {
 
     const financing = await Financing.findById(id);
     if (!financing) {
-      throw new AppError('Financiamento não encontrado', 404);
+      throw new AppError('Financiamento nao encontrado', 404);
     }
 
     await financing.deleteOne();
+  }
+
+  private static serialize(financing: IFinancingDocument): IFinancing {
+    return financing.toJSON() as unknown as IFinancing;
   }
 }

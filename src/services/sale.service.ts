@@ -17,7 +17,7 @@ export class SaleService {
     }
 
     const sales = await Sale.find().sort({ saleDate: -1 });
-    return sales.map(sale => sale.toJSON());
+    return sales.map(sale => sale.toJSON() as unknown as ISale);
   }
 
   static async findById(id: string): Promise<ISale> {
@@ -29,7 +29,7 @@ export class SaleService {
     if (!sale) {
       throw new AppError('Venda não encontrada', 404);
     }
-    return sale.toJSON();
+    return sale.toJSON() as unknown as ISale;
   }
 
   static async create(data: CreateSaleDTO): Promise<ISale> {
@@ -48,7 +48,7 @@ export class SaleService {
       engagementStatus: data.engagementStatus ?? 'pending'
     });
     await sale.save();
-    return sale.toJSON();
+    return sale.toJSON() as unknown as ISale;
   }
 
   static async update(id: string, data: UpdateSaleDTO): Promise<ISale> {
@@ -76,7 +76,7 @@ export class SaleService {
     });
 
     await sale.save();
-    return sale.toJSON();
+    return sale.toJSON() as unknown as ISale;
   }
 
   static async delete(id: string): Promise<void> {

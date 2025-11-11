@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { IProduct } from '../types';
 
-export interface IProductDocument extends Omit<IProduct, '_id'>, Document {
+export interface IProductDocument extends Omit<IProduct, '_id' | 'id'>, Document {
   _id: Types.ObjectId;
 }
 
@@ -72,10 +72,11 @@ const ProductSchema = new Schema<IProductDocument>(
     timestamps: true,
     toJSON: {
       transform: (_doc, ret) => {
-        ret.id = ret._id.toString();
-        delete ret._id;
-        delete ret.__v;
-        return ret;
+        const result = ret as Record<string, any>;
+        result.id = result._id.toString();
+        delete result._id;
+        delete result.__v;
+        return result;
       }
     }
   }

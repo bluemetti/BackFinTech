@@ -18,6 +18,14 @@ const options: swaggerJsdoc.Options = {
       },
     ],
     components: {
+      securitySchemes: {
+        BearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Token gerado pelo servico de Cadastro (SSO)'
+        }
+      },
       schemas: {
         Financing: {
           type: 'object',
@@ -31,7 +39,7 @@ const options: swaggerJsdoc.Options = {
             customer: {
               type: 'string',
               description: 'Nome do cliente',
-              example: 'João Silva',
+              example: 'Joao Silva',
             },
             amount: {
               type: 'number',
@@ -40,7 +48,7 @@ const options: swaggerJsdoc.Options = {
             },
             status: {
               type: 'string',
-              enum: ['pending', 'approved', 'active', 'completed', 'rejected', 'cancelled'],
+              enum: ['pending', 'approved', 'rejected', 'signed'],
               description: 'Status do financiamento',
               example: 'approved',
             },
@@ -52,12 +60,12 @@ const options: swaggerJsdoc.Options = {
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Data de criação',
+              description: 'Data de criacao',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Data de atualização',
+              description: 'Data de atualizacao',
             },
           },
         },
@@ -77,7 +85,7 @@ const options: swaggerJsdoc.Options = {
             },
             status: {
               type: 'string',
-              enum: ['pending', 'approved', 'active', 'completed', 'rejected', 'cancelled'],
+              enum: ['pending', 'approved', 'rejected', 'signed'],
               description: 'Status do financiamento',
               example: 'pending',
             },
@@ -174,7 +182,7 @@ const options: swaggerJsdoc.Options = {
             error: {
               type: 'string',
               description: 'Mensagem de erro',
-              example: 'Financiamento não encontrado',
+              example: 'Financiamento nao encontrado',
             },
           },
         },
@@ -183,7 +191,7 @@ const options: swaggerJsdoc.Options = {
     tags: [
       {
         name: 'Financings',
-        description: 'Operações CRUD de financiamentos',
+        description: 'Operacoes CRUD de financiamentos',
       },
       {
         name: 'Products',

@@ -1,151 +1,129 @@
-# 🏦 Backend de Financiamento - Backoffice FinTech
+# Backoffice de Financiamentos (Backend)
 
-API RESTful simples para gerenciamento de financiamentos no backoffice de uma plataforma FinTech.
+API REST feita em Node.js/Express + TypeScript para o modulo administrativo de financiamentos. Todas as rotas de negocio agora estao protegidas por autenticacao JWT e so podem ser usadas por usuarios com perfil `admin`, garantindo que essa parte do projeto esteja completa dentro do escopo de BackOffice.
 
-## 📋 Funcionalidades
+## Principais recursos
+- CRUD completo de financiamentos com modo **Mock** (memoria) ou **MongoDB**.
+- Documentacao Swagger em `/api-docs` com suporte a Bearer Token.
+- Middleware de autenticacao/ autorizacao (JWT ou verificacao via servico de Cadastro/SSO).
+- Camada de servicos tipada e separacao clara entre controllers, routes e models.
+- Pronto para integrar com o frontend BackOffice (`FrontFinTech`).
 
-- **CRUD completo de financiamentos**: Criar, listar, atualizar e deletar financiamentos
-- **Modo Mock**: Dados fictícios em memória para desenvolvimento sem banco de dados
-- **Modo Database**: Integração com MongoDB pronta para uso
-- **Documentação Swagger**: Interface interativa para testar a API
-- **TypeScript**: Tipagem completa para maior segurança
-- **CORS configurado**: Pronto para integração com frontend
+## Requisitos
+- Node.js 18+
+- npm ou yarn
+- MongoDB (apenas se `USE_MOCK_DB=false`; o time de Backoffice trabalha oficialmente em modo mock, então o banco real é opcional e fora do escopo do grupo)
 
-## 🚀 Como usar
+## Setup rapido
+1. Instale dependencias
+   ```bash
+   npm install
+   ```
+2. Copie o arquivo de ambiente
+   ```bash
+   cp .env.example .env
+   ```
+3. Ajuste as variaveis conforme necessidade (detalhes logo abaixo).
+4. Suba o servidor
+   ```bash
+   npm run dev
+   # ou build + start
+   npm run build && npm start
+   ```
+5. Teste em `http://localhost:3001/health` e acesse a doc em `http://localhost:3001/api-docs`.
 
-### 1. Instalação
-
-```bash
-npm install
+## Variaveis de ambiente importantes
 ```
-
-### 2. Configuração
-
-O arquivo `.env` já está configurado com valores padrão:
-
-```env
-# Modo Mock (dados em memória - padrão)
-USE_MOCK_DB=true
-
-# Ou modo Database (MongoDB)
-# USE_MOCK_DB=false
-# MONGODB_URI=mongodb://localhost:27017/fintech_financing
-
+# Server
 PORT=3001
+NODE_ENV=development
+
+# Banco
+MONGODB_URI=mongodb://localhost:27017/fintech_financing
+USE_MOCK_DB=true                 # true = dados em memoria
+
+# Autenticacao
+JWT_SECRET=backoffice-local-secret   # obrigatorio se USE_MOCK_SERVICES=false
+AUTH_SERVICE_URL=http://localhost:3000   # endpoint do time de Cadastro (opcional)
+USE_MOCK_SERVICES=true              # true = aceita tokens mock
+
+# CORS
 CORS_ORIGIN=http://localhost:5173
 ```
 
-### 3. Iniciar o servidor
+> **Como funciona:**  
+> - Em producao, defina `USE_MOCK_SERVICES=false` e garanta que `JWT_SECRET` seja o mesmo usado pelo servico de Cadastro (ou configure `AUTH_SERVICE_URL` para que a validacao seja feita remotamente em `/auth/verify`).  
+> - Em desenvolvimento voce pode deixar `USE_MOCK_SERVICES=true` para usar tokens fixos sem depender de outro time.
 
+### Tokens para desenvolvimento (mock)
+Com `USE_MOCK_SERVICES=true` o middleware aceita os tokens abaixo:
+
+| Perfil | Token                          | Permissoes                                   |
+|--------|--------------------------------|----------------------------------------------|
+| Admin  | `mock-admin-token`             | CRUD completo de financiamentos               |
+| Client | `mock-client-token`            | Bloqueado no backoffice (retorna 403)         |
+
+Envie o token no header:
+```
+Authorization: Bearer mock-admin-token
+```
+
+### Gerando um JWT real
+Quando precisar testar com o mesmo segredo do time de Cadastro:
 ```bash
-npm run dev
+node -e "console.log(require('jsonwebtoken').sign(
+  { sub: 'admin-123', name: 'Admin Backoffice', role: 'admin' },
+  process.env.JWT_SECRET || 'backoffice-local-secret',
+  { expiresIn: '1h' }
+))"
 ```
+Use o token gerado no header Authorization. Se estiver usando o servico oficial de Cadastro/SSO, basta consumir o endpoint de login do outro time e reutilizar o token devolvido.
 
-O servidor estará disponível em `http://localhost:3001`
+## Seguranca e permissoes
+- Toda rota ` /financings` agora exige **Bearer Token valido** e perfil `admin`.
+- Tokens invalidos/ausentes retornam `401 Unauthorized`.
+- Tokens validos com papel diferente de `admin` recebem `403 Forbidden`, alinhado a regra global do projeto (clientes nao acessam o BackOffice).
+- O middleware `AuthService` aceita tres modos:
+  1. **Mock** (`USE_MOCK_SERVICES=true`): tokens fixos para desenvolvimento rapido;
+  2. **JWT local** (`JWT_SECRET` definido): validacao direta usando o mesmo segredo do servico de Cadastro;
+  3. **Servico externo** (`AUTH_SERVICE_URL`): o token e verificado pelo endpoint `/auth/verify` do time de Cadastro.
 
-## 📚 Documentação da API
+## Endpoints principais
+| Metodo | Rota               | Descricao                                  | Protegido |
+|--------|-------------------|--------------------------------------------|-----------|
+| GET    | `/health`         | Status do servico                          | nao       |
+| GET    | `/financings`     | Lista financiamentos                       | sim (admin) |
+| GET    | `/financings/:id` | Detalha um financiamento                    | sim (admin) |
+| POST   | `/financings`     | Cria um financiamento                      | sim (admin) |
+| PUT    | `/financings/:id` | Atualiza um financiamento                   | sim (admin) |
+| DELETE | `/financings/:id` | Remove um financiamento                     | sim (admin) |
 
-Acesse `http://localhost:3001/api-docs` para ver a documentação interativa Swagger.
+> A documentacao completa (com exemplos e schemas) fica em `/api-docs`.
 
-### Endpoints disponíveis
-
-- **GET** `/financings` - Lista todos os financiamentos
-- **GET** `/financings/:id` - Busca um financiamento específico
-- **POST** `/financings` - Cria um novo financiamento
-- **PUT** `/financings/:id` - Atualiza um financiamento
-- **DELETE** `/financings/:id` - Remove um financiamento
-- **GET** `/health` - Status do servidor
-
-### Exemplo de Financiamento
-
-```json
-{
-  "_id": "1",
-  "customer": "João Silva",
-  "amount": 50000,
-  "status": "approved",
-  "termMonths": 24,
-  "createdAt": "2024-01-15T10:00:00.000Z",
-  "updatedAt": "2024-01-15T10:00:00.000Z"
-}
-```
-
-### Status possíveis
-
-- `pending` - Aguardando aprovação
-- `approved` - Aprovado
-- `active` - Ativo
-- `completed` - Concluído
-- `rejected` - Rejeitado
-- `cancelled` - Cancelado
-
-## 🔧 Modo Mock vs Database
-
-### Modo Mock (USE_MOCK_DB=true)
-
-- 8 financiamentos fictícios pré-carregados
-- Dados em memória (perdidos ao reiniciar)
-- Ideal para desenvolvimento e testes
-- Não precisa de MongoDB instalado
-
-### Modo Database (USE_MOCK_DB=false)
-
-- Conecta ao MongoDB
-- Dados persistentes
-- Pronto para produção
-- Requer MongoDB rodando
-
-## 🗂️ Estrutura do Projeto
-
+## Estrutura do projeto
 ```
 src/
-├── config/          # Configurações (swagger, env)
-├── controllers/     # Controladores de rotas
-├── models/          # Modelos do MongoDB
-├── routes/          # Definição de rotas
-├── services/        # Lógica de negócio
-│   └── mock/        # Serviço de dados mock
-├── middleware/      # Middlewares (error handler)
-├── types/           # Tipos TypeScript
-├── app.ts           # Configuração do Express
-└── server.ts        # Inicialização do servidor
+  config/          # env, database e swagger
+  controllers/     # camada HTTP
+  middleware/      # auth, error handler
+  models/          # schemas Mongoose
+  routes/          # definicao das rotas
+  services/        # regras de negocio + integracao mock/db
+  types/           # DTOs e augmentations
+  app.ts           # instancia o Express
+  server.ts        # bootstrap
 ```
 
-## ��️ Scripts disponíveis
+## Fluxo esperado no ecossistema
+1. O usuario autentica no servico de Cadastro (SSO) e recebe um JWT.
+2. O frontend do BackOffice envia esse token no header `Authorization: Bearer <token>`.
+3. O backend valida o token (mock/JWT local/servico externo) e verifica o papel (`admin`).
+4. So entao libera o acesso as rotas de financiamento.
 
-```bash
-npm run dev      # Inicia em modo desenvolvimento com hot-reload
-npm run build    # Compila TypeScript para JavaScript
-npm start        # Inicia servidor em produção (após build)
-```
-
-## 🔗 Integração com Frontend
-
-Este backend está pronto para integração com o frontend: https://github.com/bluemetti/FrontFinTech
-
-Configure o CORS_ORIGIN no `.env` para o endereço do seu frontend.
-
-## 📝 Dados Mock
-
-O modo mock inclui 8 financiamentos de exemplo:
-
-1. João Silva - R$ 50.000 (Aprovado)
-2. Maria Souza - R$ 75.000 (Ativo)
-3. Carlos Pereira - R$ 120.000 (Pendente)
-4. Ana Costa - R$ 35.000 (Concluído)
-5. Pedro Santos - R$ 90.000 (Aprovado)
-6. Juliana Oliveira - R$ 60.000 (Ativo)
-7. Roberto Lima - R$ 45.000 (Rejeitado)
-8. Fernanda Alves - R$ 85.000 (Pendente)
-
-## 📦 Tecnologias
-
-- **Node.js** + **TypeScript**
-- **Express.js** - Framework web
-- **MongoDB** + **Mongoose** - Banco de dados (opcional)
-- **Swagger** - Documentação da API
-- **tsx** - Execução TypeScript em desenvolvimento
+## Dicas / proximos passos
+- Configure `AUTH_SERVICE_URL` assim que o time de Cadastro publicar o endpoint `/auth/verify`.
+- Integre com o servico de Engajamento via `ENGAGEMENT_SERVICE_URL` quando a API estiver disponivel (ja existe a env).
+- Publique esta API na Render ou Vercel seguindo os scripts `npm run build && npm start`.
 
 ---
-
-**Equipe**: Backoffice - Subequipe de Financiamento
+Qualquer duvida sobre credenciais, JWT ou integracao com outros times, consulte este README ou alinhe com o time de Cadastro - o BackOffice ja esta pronto para validar tokens reais.
