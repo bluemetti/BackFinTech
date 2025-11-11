@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import * as financingController from '../controllers/financing.controller';
+import { authenticate, authorizeRoles } from '../middleware/auth.middleware';
 
 const router = Router();
+
+// Todas as rotas abaixo exigem autenticacao e perfil admin
+router.use(authenticate);
+router.use(authorizeRoles('admin'));
 
 /**
  * @swagger
@@ -9,6 +14,8 @@ const router = Router();
  *   get:
  *     summary: Lista todos os financiamentos
  *     tags: [Financings]
+ *     security:
+ *       - BearerAuth: []
  *     responses:
  *       200:
  *         description: Lista de financiamentos
@@ -27,6 +34,8 @@ router.get('/', financingController.getAllFinancings);
  *   get:
  *     summary: Busca um financiamento por ID
  *     tags: [Financings]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -42,7 +51,7 @@ router.get('/', financingController.getAllFinancings);
  *             schema:
  *               $ref: '#/components/schemas/Financing'
  *       404:
- *         description: Financiamento não encontrado
+ *         description: Financiamento nao encontrado
  *         content:
  *           application/json:
  *             schema:
@@ -56,6 +65,8 @@ router.get('/:id', financingController.getFinancingById);
  *   post:
  *     summary: Cria um novo financiamento
  *     tags: [Financings]
+ *     security:
+ *       - BearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -70,7 +81,7 @@ router.get('/:id', financingController.getFinancingById);
  *             schema:
  *               $ref: '#/components/schemas/Financing'
  *       400:
- *         description: Dados inválidos
+ *         description: Dados invalidos
  *         content:
  *           application/json:
  *             schema:
@@ -84,6 +95,8 @@ router.post('/', financingController.createFinancing);
  *   put:
  *     summary: Atualiza um financiamento
  *     tags: [Financings]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -105,7 +118,7 @@ router.post('/', financingController.createFinancing);
  *             schema:
  *               $ref: '#/components/schemas/Financing'
  *       404:
- *         description: Financiamento não encontrado
+ *         description: Financiamento nao encontrado
  *         content:
  *           application/json:
  *             schema:
@@ -130,7 +143,7 @@ router.put('/:id', financingController.updateFinancing);
  *       200:
  *         description: Financiamento removido
  *       404:
- *         description: Financiamento não encontrado
+ *         description: Financiamento nao encontrado
  *         content:
  *           application/json:
  *             schema:

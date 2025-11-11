@@ -6,12 +6,12 @@ const router = Router();
  * @swagger
  * /health:
  *   get:
- *     summary: Verifica o status do serviço
+ *     summary: Verifica o status do servico
  *     tags: [Health]
  *     security: []
  *     responses:
  *       200:
- *         description: Serviço funcionando normalmente
+ *         description: Servico funcionando normalmente
  *         content:
  *           application/json:
  *             schema:
@@ -27,7 +27,7 @@ const router = Router();
  *                   type: string
  *                   example: financing-service
  */
-router.get('/', (req: Request, res: Response) => {
+router.get('/', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),

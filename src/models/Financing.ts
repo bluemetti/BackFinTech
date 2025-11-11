@@ -1,24 +1,24 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IFinancing } from '../types';
 
-export interface IFinancingDocument extends IFinancing, Document {}
+export interface IFinancingDocument extends Document, Omit<IFinancing, '_id' | 'id'> {}
 
 const FinancingSchema = new Schema<IFinancingDocument>(
   {
     customer: {
       type: String,
-      required: [true, 'Nome do cliente é obrigatório'],
+      required: [true, 'Nome do cliente e obrigatorio'],
       trim: true
     },
     amount: {
       type: Number,
-      required: [true, 'Valor do financiamento é obrigatório'],
-      min: [0, 'Valor não pode ser negativo']
+      required: [true, 'Valor do financiamento e obrigatorio'],
+      min: [0, 'Valor nao pode ser negativo']
     },
     termMonths: {
       type: Number,
-      required: [true, 'Prazo em meses é obrigatório'],
-      min: [1, 'Prazo mínimo é 1 mês']
+      required: [true, 'Prazo em meses e obrigatorio'],
+      min: [1, 'Prazo minimo e 1 mes']
     },
     status: {
       type: String,
@@ -31,8 +31,9 @@ const FinancingSchema = new Schema<IFinancingDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (doc, ret) => {
-        ret.id = ret._id.toString();
+      transform: (_doc, ret: Record<string, any>) => {
+        ret.id = ret._id?.toString();
+        delete ret._id;
         delete ret.__v;
         return ret;
       }

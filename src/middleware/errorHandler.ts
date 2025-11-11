@@ -14,7 +14,7 @@ export class AppError extends Error {
 
 export const errorHandler = (
   err: Error | AppError,
-  req: Request,
+  _req: Request,
   res: Response,
   _next: NextFunction
 ): void => {
@@ -27,7 +27,7 @@ export const errorHandler = (
   }
 
   // Unexpected errors
-  console.error('❌ Unexpected Error:', err);
+  console.error(' Unexpected Error:', err);
   res.status(500).json({
     error: 'Internal Server Error',
     message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong',
